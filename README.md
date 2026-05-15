@@ -4,17 +4,17 @@
 
 ```bash
 # Terminal 1 — start the container
-~/bin/ros2-jazzy.sh
+./ros2-jazzy.sh
 
 # Inside the container:
-source /opt/ros/jazzy/setup.bash
 ros2 run demo_nodes_cpp talker
 ```
 
 ```bash
 # Terminal 2 — open another shell into the same container
 docker exec -it ros2-jazzy bash
-source /opt/ros/jazzy/setup.bash
+
+# Inside the container:
 ros2 run demo_nodes_py listener
 ```
 

@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
-# Run ROS 2 Jazzy desktop-full with GUI + GPU + persistent workspace
+# Run my custom ROS 2 Jazzy image with GUI + GPU + persistent workspace
 
-# exit on error
 set -e
 
+IMAGE="my-ros2-jazzy:latest"
+WORKSPACE="$HOME/wtlin/learn-ros2/ros2_ws"
+
 # Allow local Docker containers to talk to the X server.
-# Runs every time the script starts; harmless if already set.
 if [ -n "$DISPLAY" ]; then
   xhost +local:docker > /dev/null
 fi
 
-WORKSPACE="$HOME/wtlin/learn-ros2/ros2_ws"
+# Build the image if it doesn't exist yet
+if ! docker image inspect "$IMAGE" > /dev/null 2>&1; then
+  echo "Image $IMAGE not found, building..."
+  "$HOME/wtlin/learn-ros2/docker/build.sh"
+fi
+
 mkdir -p "$WORKSPACE"
 
 # GPU flag — comment out if you don't have NVIDIA
@@ -29,5 +35,4 @@ docker run -it --rm \
   -v /tmp/.X11-unix:/tmp/.X11-unix \
   -v /dev/dri:/dev/dri \
   -v "$WORKSPACE":/root/ros2_ws \
-  osrf/ros:jazzy-desktop-full \
-  bash
+  "$IMAGE"
